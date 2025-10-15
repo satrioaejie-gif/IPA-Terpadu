@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IPA Terpadu - Media Pembelajaran Interaktif</title>
+  <meta name="description" content="Website pembelajaran IPA terpadu: Biologi, Fisika, Kimia, IPBA. Absensi digital, dashboard siswa, panel guru, dan GPT Chat (gratis).">
+  <meta name="keywords" content="IPA, Biologi, Fisika, Kimia, Pembelajaran, Absensi, GPT Chat, Pendidikan">
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#f6fbff; --card:#ffffff; --primary:#6fc3ff; --accent:#9be7c7; --muted:#6b7280; --glass: rgba(255,255,255,0.7);
+      font-family: 'Poppins', Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#f0fbff 0%, #ffffff 100%);color:#0b2545}
+    header{background:linear-gradient(90deg,var(--primary),var(--accent));color:#03396c;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-weight:700}
+    nav a{color:#03396c;margin:0 8px;text-decoration:none;font-weight:600}
+    main{padding:18px;max-width:1100px;margin:18px auto}
+    .hero{display:flex;gap:18px;align-items:center}
+    .hero .left{flex:1}
+    .hero .right{width:320px}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(23,43,77,0.06)}
+    button{background:var(--primary);border:none;padding:10px 14px;border-radius:8px;color:white;font-weight:600;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:14px}
+    .hidden{display:none}
+    input,select,textarea{padding:8px;border-radius:8px;border:1px solid #d1d5db;width:100%}
+    .muted{color:var(--muted);font-size:13px}
+    .form-row{display:flex;gap:8px}
+    .form-row > *{flex:1}
+    @media (max-width:720px){header{flex-direction:column;align-items:flex-start} .hero{flex-direction:column}.hero .right{width:100%}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">IPA</div>
+    <div>
+      <div style="font-weight:700">Website Media Pembelajaran IPA Terpadu</div>
+      <div style="font-size:12px">Dikembangkan oleh Satrio Aji & Raisa Fazilatun Nisa</div>
+    </div>
+  </div>
+  <nav id="topnav">
+    <a href="#/">Beranda</a>
+    <a href="#/biologi">Biologi</a>
+    <a href="#/fisika">Fisika</a>
+    <a href="#/kimia">Kimia</a>
+    <a href="#/ipba">IPBA</a>
+    <a href="#/absensi">Absensi</a>
+    <a href="#/dashboard">Dashboard</a>
+    <a href="#/gpt">GPT Chat</a>
+    <a href="#/admin">Admin</a>
+    <a href="#/tentang">Tentang</a>
+  </nav>
+</header>
+<main>
+  <!-- Pages (SPA using hash routing) -->
+  <section id="page-home" class="page card">
+    <div class="hero">
+      <div class="left">
+        <h1>Selamat datang di IPA Terpadu</h1>
+        <p class="muted">Platform pembelajaran interaktif untuk Biologi, Fisika, Kimia, dan IPBA. Buat akun siswa atau guru, lacak absensi, ikuti kuis singkat, dan tanyakan materi ke GPT Chat (gratis).</p>
+        <p><button onclick="navigate('/biologi')">Mulai Belajar Sekarang</button></p>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button onclick="openAuth('student')">Login Siswa</button>
+          <button onclick="openAuth('teacher')" style="background:#0b6f6f">Login Guru</button>
+        </div>
+      </div>
+      <div class="right card" style="text-align:center">
+        <img src="https://images.unsplash.com/photo-1559757148-5f26aabf3c9a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="sains banner" style="width:100%;border-radius:8px;object-fit:cover;height:180px">
+        <p class="muted">Banner bertema: mikroskop — atom — planet</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subject page template -->
+  <section id="page-subject" class="page card hidden">
+    <div id="subject-content"></div>
+  </section>
+
+  <!-- Absensi -->
+  <section id="page-absensi" class="page card hidden">
+    <h2>Form Absensi Digital</h2>
+    <form id="form-absensi">
+      <div class="form-row"><input required placeholder="Nama" id="abs-nama"><input required placeholder="Kelas" id="abs-kelas"></div>
+      <div class="form-row" style="margin-top:8px"><input type="date" id="abs-tanggal" required><input type="time" id="abs-jam" required></div>
+      <div style="margin-top:8px"><select id="abs-status"><option value="hadir">Hadir</option><option value="sakit">Sakit</option><option value="izin">Izin</option><option value="alfa">Alfa</option></select></div>
+      <div style="margin-top:8px"><button type="submit">Kirim Absensi</button></div>
+    </form>
+    <hr>
+    <h3>Rekap Absensi</h3>
+    <div id="rekap-absensi" class="grid"></div>
+  </section>
+
+  <!-- Dashboard Siswa -->
+  <section id="page-dashboard" class="page card hidden">
+    <h2>Dashboard Siswa</h2>
+    <div id="dashboard-welcome" class="card" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px" class="card">
+        <h4>Profil</h4>
+        <div id="profile-info"></div>
+      </div>
+      <div style="flex:1;min-width:260px" class="card">
+        <h4>Rekap & Statistik</h4>
+        <canvas id="chart-attendance" style="max-width:100%;height:220px"></canvas>
+      </div>
+    </div>
+    <div style="margin-top:12px"><button onclick="navigate('/gpt')">Tanya GPT</button></div>
+  </section>
+
+  <!-- GPT Chat -->
+  <section id="page-gpt" class="page card hidden">
+    <h2>GPT Chat - Integrasi AI Gratis</h2>
+    <p class="muted">Halaman ini memuat iframe ke layanan chat GPT gratis (HuggingFace Spaces / GPT4All webs). Ganti iframe src ke ruang chat pilihan Anda yang gratis. Contoh: https://hf.space/embed/username/space-name </p>
+    <div style="height:600px;" class="card">
+      <iframe id="gpt-iframe" src="https://huggingface.co/spaces" style="width:100%;height:100%;border:none;border-radius:8px"></iframe>
+    </div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="page-admin" class="page card hidden">
+    <h2>Panel Guru / Admin</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px" class="card">
+        <h4>Unggah Materi</h4>
+        <input id="mat-title" placeholder="Judul materi">
+        <input id="mat-file" type="file" accept=".pdf, .ppt, video/*, image/*">
+        <textarea id="mat-text" placeholder="Atau tulis materi langsung (HTML allowed)"></textarea>
+        <div style="margin-top:8px"><button onclick="uploadMaterial()">Upload / Simpan</button></div>
+      </div>
+      <div style="flex:1;min-width:260px" class="card">
+        <h4>Kelola Absensi</h4>
+        <div id="admin-absensi"></div>
+      </div>
+      <div style="flex:1;min-width:260px" class="card">
+        <h4>Tambah Kuis</h4>
+        <input id="quiz-subject" placeholder="Mata pelajaran (Biologi/Fisika/Kimia/IPBA)">
+        <input id="quiz-title" placeholder="Judul kuis">
+        <textarea id="quiz-questions" placeholder="JSON array: [{q:'...',opts:['a','b'],answer:0}]" style="height:120px"></textarea>
+        <div style="margin-top:8px"><button onclick="saveQuiz()">Simpan Kuis</button></div>
+      </div>
+    </div>
+    <hr>
+    <h3>Materi Tersimpan</h3>
+    <div id="list-materials" class="grid"></div>
+  </section>
+
+  <!-- About -->
+  <section id="page-about" class="page card hidden">
+    <h2>Tentang Kami</h2>
+    <p>Website ini dikembangkan oleh <strong>Satrio Aji &amp; Raisa Fazilatun Nisa</strong> - 2025.</p>
+    <p>Lisensi: MIT — 100% gratis &amp; open-source. Dapat digunakan untuk pendidikan dan pengembangan bebas biaya.</p>
+  </section>
+
+</main>
+
+<footer>
+  Dikembangkan oleh Satrio Aji &amp; Raisa Fazilatun Nisa – 2025.
+</footer>
+
+<!-- Authentication modal (simple) -->
+<div id="auth-modal" class="card hidden" style="position:fixed;right:16px;bottom:16px;width:320px;padding:12px;border-radius:12px;z-index:50">
+  <h4 id="auth-title">Login</h4>
+  <input id="auth-email" placeholder="Email">
+  <input id="auth-password" placeholder="Password" type="password">
+  <div style="margin-top:8px;display:flex;gap:8px"><button onclick="performLogin()">Login</button><button onclick="registerUser()" style="background:#36a">Register Siswa</button></div>
+  <div style="margin-top:8px;text-align:right"><button onclick="closeAuth()" style="background:#ddd;color:#333">Tutup</button></div>
+</div>
+
+<script>
+// Simple SPA router
+const pages = {
+  '/': 'page-home',
+  '/biologi': 'page-subject',
+  '/fisika': 'page-subject',
+  '/kimia': 'page-subject',
+  '/ipba': 'page-subject',
+  '/absensi': 'page-absensi',
+  '/dashboard': 'page-dashboard',
+  '/gpt': 'page-gpt',
+  '/admin': 'page-admin',
+  '/tentang': 'page-about'
+};
+
+const SUBJECTS = {
+  biologi: {title:'Biologi', emoji:'🔬', intro:'Materi Biologi singkat. Contoh: Sel, DNA, Fotosintesis.', materials:[]},
+  fisika: {title:'Fisika', emoji:'🔭', intro:'Materi Fisika singkat. Contoh: Hukum Newton, Gelombang.', materials:[]},
+  kimia: {title:'Kimia', emoji:'⚛️', intro:'Materi Kimia singkat. Contoh: Ikatan kimia, reaksi.', materials:[]},
+  ipba: {title:'IPBA', emoji:'🌍', intro:'Ilmu Pengetahuan Budaya Alam (IPBA) - gabungan sains & lingkungan.', materials:[]}
+};
+
+// Init demo admin account
+if(!localStorage.getItem('ipa_accounts')){
+  const demo = [{email:'guru@ipa.local',password:'guru123',role:'teacher',name:'Guru IPA'},{email:'siswa@ipa.local',password:'siswa123',role:'student',name:'Siswa Demo'}];
+  localStorage.setItem('ipa_accounts',JSON.stringify(demo));
+}
+
+function loadState(){
+  window.state = {};
+  state.user = JSON.parse(localStorage.getItem('ipa_session')||'null');
+  state.accounts = JSON.parse(localStorage.getItem('ipa_accounts')||'[]');
+  state.attendance = JSON.parse(localStorage.getItem('ipa_attendance')||'[]');
+  state.materials = JSON.parse(localStorage.getItem('ipa_materials')||'[]');
+  state.quizzes = JSON.parse(localStorage.getItem('ipa_quizzes')||'[]');
+}
+loadState();
+
+function saveState(){
+  localStorage.setItem('ipa_accounts',JSON.stringify(state.accounts));
+  localStorage.setItem('ipa_attendance',JSON.stringify(state.attendance));
+  localStorage.setItem('ipa_materials',JSON.stringify(state.materials));
+  localStorage.setItem('ipa_quizzes',JSON.stringify(state.quizzes));
+}
+
+function navigate(path){
+  location.hash = '#'+path;
+}
+
+function render(){
+  const hash = location.hash.replace('#','') || '/';
+  for(const p in pages){
+    document.getElementById(pages[p]).classList.add('hidden');
+  }
+  const target = pages[hash] ? pages[hash] : 'page-home';
+  document.getElementById(target).classList.remove('hidden');
+
+  if(hash.startsWith('/biologi') || hash.startsWith('/fisika')||hash.startsWith('/kimia')||hash.startsWith('/ipba')){
+    renderSubject(hash.replace('/',''));
+  }
+  if(hash==='/absensi') renderAbsensi();
+  if(hash==='/dashboard') renderDashboard();
+  if(hash==='/admin') renderAdmin();
+}
+window.addEventListener('hashchange',render);
+render();
+
+// Subject rendering
+function renderSubject(slug){
+  const container = document.getElementById('subject-content');
+  const s = SUBJECTS[slug] || SUBJECTS['biologi'];
+  const html = `
+    <h2>${s.emoji} ${s.title}</h2>
+    <p class="muted">${s.intro}</p>
+    <div style="margin-top:8px"><button onclick="askAbout('${s.title}')">Tanya GPT tentang topik ini</button></div>
+    <hr>
+    <h3>Materi Teks</h3>
+    <p class="muted">(Contoh materi - guru dapat menambahkan materi di panel Admin)</p>
+    <div class="card">
+      <h4>Contoh: Struktur Sel</h4>
+      <p>Sel adalah unit paling dasar makhluk hidup. Organella utama: inti (nukleus), mitokondria, ribosom, dsb.</p>
+    </div>
+    <h3 style="margin-top:12px">Kuis Singkat</h3>
+    <div id="quiz-area">${renderQuickQuiz(slug)}</div>
+  `;
+  container.innerHTML = html;
+}
+
+function renderQuickQuiz(subject){
+  // sample short quiz
+  const sample = [{q:'Organela yang menghasilkan energi disebut?', opts:['Ribosom','Mitokondria','Lisosom'],answer:1},{q:'Fotosintesis terjadi di?',opts:['Mitokondria','Kloroplas','Nukleus'],answer:1}];
+  let out = '';
+  sample.forEach((q,i)=>{
+    out += `<div class="card" style="margin-bottom:8px"><b>${i+1}. ${q.q}</b><div style='margin-top:6px'>`;
+    q.opts.forEach((o,idx)=>{out += `<label style='display:block'><input name='q${i}' type='radio' value='${idx}'> ${o}</label>`});
+    out += `<div style='margin-top:8px'><button onclick='checkQuick(${i},${q.answer})'>Jawab</button></div></div>`;
+  });
+  return out;
+}
+function checkQuick(i,ans){
+  const sel = document.querySelector(`input[name='q${i}']:checked`);
+  if(!sel){alert('Pilih jawaban dulu');return}
+  if(parseInt(sel.value)===ans) alert('Benar!'); else alert('Salah — coba lagi.');
+}
+
+// Simple auth
+function openAuth(role){
+  document.getElementById('auth-modal').classList.remove('hidden');
+  document.getElementById('auth-title').innerText = role==='teacher'? 'Login Guru':'Login Siswa';
+  document.getElementById('auth-modal').dataset.role = role;
+}
+function closeAuth(){document.getElementById('auth-modal').classList.add('hidden')}
+function performLogin(){
+  const email = document.getElementById('auth-email').value.trim();
+  const pw = document.getElementById('auth-password').value;
+  const acc = state.accounts.find(a=>a.email===email && a.password===pw);
+  if(!acc){alert('Akun tidak ditemukan atau password salah');return}
+  localStorage.setItem('ipa_session',JSON.stringify(acc));
+  loadState(); closeAuth(); alert('Login berhasil sebagai '+acc.role);
+}
+function registerUser(){
+  const email = document.getElementById('auth-email').value.trim();
+  const pw = document.getElementById('auth-password').value;
+  if(!email||!pw){alert('Isi email dan password');return}
+  if(state.accounts.find(a=>a.email===email)){alert('Email sudah terdaftar');return}
+  const user = {email,pw:pw,password:pw,role:'student',name:email.split('@')[0]};
+  state.accounts.push(user); saveState(); alert('Pendaftaran berhasil. Silakan login.');
+}
+
+// Absensi
+function renderAbsensi(){
+  document.getElementById('abs-tanggal').value = new Date().toISOString().slice(0,10);
+  document.getElementById('abs-jam').value = new Date().toTimeString().slice(0,5);
+  renderRekap();
+}
+
+document.getElementById('form-absensi').addEventListener('submit',function(e){
+  e.preventDefault();
+  const nama = document.getElementById('abs-nama').value.trim();
+  const kelas = document.getElementById('abs-kelas').value.trim();
+  const tanggal = document.getElementById('abs-tanggal').value;
+  const jam = document.getElementById('abs-jam').value;
+  const status = document.getElementById('abs-status').value;
+  if(!nama||!kelas) return alert('Isi nama dan kelas');
+  const key = `${nama}___${tanggal}`;
+  if(state.attendance.find(a=>a.key===key)) return alert('Absensi sudah terdaftar untuk hari ini');
+  const item = {key,nama,kelas,tanggal,jam,status};
+  state.attendance.push(item); saveState(); renderRekap(); alert('Absensi tersimpan');
+});
+
+function renderRekap(){
+  const el = document.getElementById('rekap-absensi'); el.innerHTML='';
+  state.attendance.slice().reverse().forEach(a=>{
+    const d = document.createElement('div'); d.className='card'; d.innerHTML=`<b>${a.nama}</b><div class='muted'>${a.kelas} · ${a.tanggal} ${a.jam} · ${a.status}</div>`;
+    el.appendChild(d);
+  });
+}
+
+// Dashboard
+function renderDashboard(){
+  const session = JSON.parse(localStorage.getItem('ipa_session')||'null');
+  if(!session||session.role!=='student'){
+    document.getElementById('dashboard-welcome').innerHTML = '<div class="muted">Silakan login sebagai siswa untuk melihat dashboard personal. Gunakan tombol Login.</div>';
+    document.getElementById('profile-info').innerHTML='';
+    return;
+  }
+  document.getElementById('dashboard-welcome').innerHTML = `<div>Halo, <b>${session.name || session.email}</b> — Selamat belajar!</div>`;
+  document.getElementById('profile-info').innerHTML = `<div>Nama: ${session.name || session.email}</div><div>Email: ${session.email}</div>`;
+  renderAttendanceChart(session.email);
+}
+
+function renderAttendanceChart(email){
+  const counts = {hadir:0,sakit:0,izin:0,alfa:0};
+  state.attendance.filter(a=>a.nama===email || a.nama=== (state.accounts.find(x=>x.email===email)?.name)).forEach(a=>counts[a.status]++);
+  const ctx = document.getElementById('chart-attendance').getContext('2d');
+  if(window.attChart) window.attChart.destroy();
+  window.attChart = new Chart(ctx,{
+    type:'doughnut',data:{labels:['Hadir','Sakit','Izin','Alfa'],datasets:[{data:[counts.hadir,counts.sakit,counts.izin,counts.alfa]}]}
+  });
+}
+
+// Admin
+function renderAdmin(){
+  const sess = JSON.parse(localStorage.getItem('ipa_session')||'null');
+  if(!sess||sess.role!=='teacher'){
+    document.getElementById('page-admin').innerHTML = '<div class="muted">Akses ditolak. Silakan login sebagai guru.</div>';
+    return;
+  }
+  const lm = document.getElementById('list-materials'); lm.innerHTML='';
+  state.materials.slice().reverse().forEach((m,idx)=>{
+    const d = document.createElement('div'); d.className='card'; d.innerHTML = `<b>${m.title}</b><div class='muted'>${m.type||'text'} · ${m.date}</div><div style='margin-top:8px'><button onclick='viewMaterial(${idx})'>Lihat</button> <button onclick='deleteMaterial(${idx})' style='background:#e35'>Hapus</button></div>`;
+    lm.appendChild(d);
+  });
+  const aa = document.getElementById('admin-absensi'); aa.innerHTML='';
+  state.attendance.slice().reverse().forEach((a,ix)=>{const el=document.createElement('div');el.className='muted';el.innerHTML=`${a.nama} · ${a.kelas} · ${a.tanggal} ${a.jam} (${a.status})`;aa.appendChild(el)});
+}
+
+function uploadMaterial(){
+  const title = document.getElementById('mat-title').value.trim();
+  const fileInput = document.getElementById('mat-file');
+  const text = document.getElementById('mat-text').value.trim();
+  if(!title) return alert('Masukkan judul materi');
+  const m = {title,date:new Date().toISOString(),type:'text',content:text};
+  if(fileInput.files.length>0){
+    const f = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e){
+      m.type = f.type || 'file'; m.filename = f.name; m.data = e.target.result; state.materials.push(m); saveState(); alert('Materi disimpan'); renderAdmin();
+    };
+    reader.readAsDataURL(f);
+  } else {
+    state.materials.push(m); saveState(); alert('Materi teks disimpan'); renderAdmin();
+  }
+}
+function viewMaterial(i){
+  const m = state.materials[i];
+  if(!m) return alert('Tidak ditemukan');
+  const w = window.open('', '_blank');
+  if(m.data){
+    w.document.write(`<h3>${m.title}</h3><div>${m.filename}</div><iframe src='${m.data}' style='width:100%;height:80vh;border:none'></iframe>`);
+  } else {
+    w.document.write(`<h3>${m.title}</h3><div>${m.date}</div><div>${m.content}</div>`);
+  }
+}
+function deleteMaterial(i){ if(confirm('Hapus materi?')){ state.materials.splice(i,1); saveState(); renderAdmin(); }}
+
+function saveQuiz(){
+  const subj = document.getElementById('quiz-subject').value.trim();
+  const title = document.getElementById('quiz-title').value.trim();
+  const raw = document.getElementById('quiz-questions').value.trim();
+  if(!subj||!title||!raw) return alert('Isi semua field');
+  try{const q = JSON.parse(raw); state.quizzes.push({subj,title,questions:q,date:new Date().toISOString()}); saveState(); alert('Kuis tersimpan');}catch(e){alert('JSON tidak valid')}
+}
+
+function askAbout(topic){ navigate('/gpt'); setTimeout(()=>{ const iframe = document.getElementById('gpt-iframe'); try{ iframe.contentWindow.postMessage({type:'prefill',topic},'*'); }catch(e){} },600)}
+
+function downloadText(filename,content){ const a=document.createElement('a'); a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(content); a.download=filename; a.click(); }
+
+function generateSitemap(){
+  const urls=['/','/biologi.html','/fisika.html','/kimia.html','/ipba.html','/absensi.html','/dashboard.html','/gpt.html','/admin.html','/tentang.html'];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n${urls.map(u=>`<url><loc>${location.origin}${u}</loc><changefreq>weekly</changefreq></url>`).join('\n')}\n</urlset>`;
+  downloadText('sitemap.xml',xml);
+}
+function generateRobots(){ const txt=`User-agent: *\nAllow: /\nSitemap: ${location.origin}/sitemap.xml`; downloadText('robots.txt',txt);} 
+
+(function(){
+  window.navigate = navigate; window.openAuth = openAuth; window.askAbout=askAbout; window.generateSitemap=generateSitemap; window.generateRobots=generateRobots;
+})();
+
+</script>
+</body>
+</html>
